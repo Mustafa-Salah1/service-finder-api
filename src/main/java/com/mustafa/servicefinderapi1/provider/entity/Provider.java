@@ -3,6 +3,7 @@ package com.mustafa.servicefinderapi1.provider.entity;
 import com.mustafa.servicefinderapi1.service.entity.ServiceEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import com.mustafa.servicefinderapi1.user.entity.User;
 
 @Entity
 @Table(name = "providers")
@@ -27,7 +28,17 @@ public class Provider {
 
     private String city;
 
+    private Double latitude;
+
+    private Double longitude;
+
+    private String coverImage;
+
     @ManyToOne
     @JoinColumn(name = "service_id")
     private ServiceEntity service;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 }

@@ -26,4 +26,10 @@ public class CreateProviderRequest {
 
     @NotNull
     private Long serviceId;
+
+    @NotNull
+    private Double latitude;
+
+    @NotNull
+    private Double longitude;
 }

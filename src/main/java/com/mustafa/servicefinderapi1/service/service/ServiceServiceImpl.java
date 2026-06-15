@@ -18,7 +18,7 @@ public class ServiceServiceImpl implements ServiceService {
     public ServiceResponse createService(CreateServiceRequest request) {
 
         ServiceEntity service = ServiceEntity.builder()
-                .name(request.getName())
+                .title(request.getTitle())
                 .description(request.getDescription())
                 .build();
 
@@ -27,7 +27,7 @@ public class ServiceServiceImpl implements ServiceService {
 
         return ServiceResponse.builder()
                 .id(savedService.getId())
-                .name(savedService.getName())
+                .title(savedService.getTitle())
                 .description(savedService.getDescription())
                 .build();
     }
@@ -39,7 +39,7 @@ public class ServiceServiceImpl implements ServiceService {
                 .stream()
                 .map(service -> ServiceResponse.builder()
                         .id(service.getId())
-                        .name(service.getName())
+                        .title(service.getTitle())
                         .description(service.getDescription())
                         .build())
                 .toList();
@@ -54,7 +54,7 @@ public class ServiceServiceImpl implements ServiceService {
 
         return ServiceResponse.builder()
                 .id(service.getId())
-                .name(service.getName())
+                .title(service.getTitle())
                 .description(service.getDescription())
                 .build();
     }
@@ -69,7 +69,7 @@ public class ServiceServiceImpl implements ServiceService {
                 .orElseThrow(() ->
                         new RuntimeException("Service not found"));
 
-        service.setName(request.getName());
+        service.setTitle(request.getTitle());
         service.setDescription(request.getDescription());
 
         ServiceEntity updatedService =
@@ -77,7 +77,7 @@ public class ServiceServiceImpl implements ServiceService {
 
         return ServiceResponse.builder()
                 .id(updatedService.getId())
-                .name(updatedService.getName())
+                .title(updatedService.getTitle())
                 .description(updatedService.getDescription())
                 .build();
     }

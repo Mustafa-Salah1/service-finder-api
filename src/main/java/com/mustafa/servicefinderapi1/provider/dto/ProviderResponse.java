@@ -19,6 +19,12 @@ public class ProviderResponse {
 
     private String city;
 
+    private Double latitude;
+
+    private Double longitude;
+
+    private String coverImage;
+
     private Long serviceId;
 
     private String serviceName;

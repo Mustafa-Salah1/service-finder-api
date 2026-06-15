@@ -13,7 +13,7 @@ public class CreateServiceRequest {
 
     @NotBlank
     @Size(min = 2, max = 100)
-    private String name;
+    private String title;
 
     @Size(max = 500)
     private String description;

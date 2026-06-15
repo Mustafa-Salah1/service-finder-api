@@ -1,7 +1,10 @@
 package com.mustafa.servicefinderapi1.service.entity;
 
+import com.mustafa.servicefinderapi1.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "services")
@@ -17,8 +20,11 @@ public class ServiceEntity {
     private Long id;
 
     @Column(nullable = false)
-    private String name;
+    private String title;
 
-    @Column(length = 500)
+    @Column(
+            nullable = false,
+            length = 1000
+    )
     private String description;
 }
