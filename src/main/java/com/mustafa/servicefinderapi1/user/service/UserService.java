@@ -15,4 +15,6 @@ public interface UserService {
     void changePassword(
             ChangePasswordRequest request
     );
+
+    void updateFcmToken(String token);
 }

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -18,6 +19,12 @@ public class CreateRequestRequest {
 
     @NotNull
     private LocalDate requestDate;
+
+    @NotNull
+    private LocalTime requestTime;
+
+    @NotNull
+    private Integer estimatedDurationMinutes;
 
     @Size(max = 1000)
     private String notes;

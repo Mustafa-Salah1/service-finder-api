@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.mustafa.servicefinderapi1.user.dto.UpdateFcmTokenRequest;
 
 @RestController
 @RequestMapping("/api/users")
@@ -53,6 +54,17 @@ public class UserController {
 
     }
 
+    @PutMapping("/fcm-token")
+    public void updateFcmToken(
+            @Valid
+            @RequestBody
+            UpdateFcmTokenRequest request
+    ) {
+
+        userService.updateFcmToken(
+                request.getFcmToken()
+        );
+    }
 
     @GetMapping("/authorities")
     public Object authorities(
@@ -61,6 +73,7 @@ public class UserController {
 
         return authentication.getAuthorities();
     }
+
 
 
 }

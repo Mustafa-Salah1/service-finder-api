@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -24,6 +25,10 @@ public class RequestResponse {
     private String providerName;
 
     private LocalDate requestDate;
+
+    private LocalTime requestTime;
+
+    private Integer estimatedDurationMinutes;
 
     private String notes;
 

@@ -3,6 +3,7 @@ package com.mustafa.servicefinderapi1.request.controller;
 import com.mustafa.servicefinderapi1.request.dto.CreateRequestRequest;
 import com.mustafa.servicefinderapi1.request.dto.RequestResponse;
 import com.mustafa.servicefinderapi1.request.service.RequestService;
+import com.mustafa.servicefinderapi1.request.dto.ProviderAvailabilityResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -68,6 +69,36 @@ public class RequestController {
 
         return requestService.rejectRequest(
                 requestId
+        );
+    }
+
+    @PutMapping("/{requestId}/start")
+    public RequestResponse startRequest(
+            @PathVariable Long requestId
+    ) {
+
+        return requestService.startRequest(
+                requestId
+        );
+    }
+
+    @PutMapping("/{requestId}/complete")
+    public RequestResponse completeRequest(
+            @PathVariable Long requestId
+    ) {
+
+        return requestService.completeRequest(
+                requestId
+        );
+    }
+
+    @GetMapping("/provider/{providerId}/availability")
+    public ProviderAvailabilityResponse getProviderAvailability(
+            @PathVariable Long providerId
+    ) {
+
+        return requestService.getProviderAvailability(
+                providerId
         );
     }
 }

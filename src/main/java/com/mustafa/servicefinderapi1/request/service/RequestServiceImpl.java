@@ -9,12 +9,17 @@ import com.mustafa.servicefinderapi1.request.entity.ServiceRequest;
 import com.mustafa.servicefinderapi1.request.repository.RequestRepository;
 import com.mustafa.servicefinderapi1.user.entity.User;
 import com.mustafa.servicefinderapi1.user.repository.UserRepository;
+import com.mustafa.servicefinderapi1.config.FirebaseNotificationService;
+import com.mustafa.servicefinderapi1.notification.service.NotificationService;
+import com.mustafa.servicefinderapi1.request.dto.ProviderAvailabilityResponse;
+import java.time.Duration;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.time.LocalTime;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +28,8 @@ public class RequestServiceImpl implements RequestService {
     private final RequestRepository requestRepository;
     private final UserRepository userRepository;
     private final ProviderRepository providerRepository;
+    private final FirebaseNotificationService firebaseNotificationService;
+    private final NotificationService notificationService;
 
     @Override
     public RequestResponse createRequest(
@@ -40,6 +47,46 @@ public class RequestServiceImpl implements RequestService {
                 .orElseThrow(() ->
                         new RuntimeException("Provider not found"));
 
+        List<ServiceRequest> existingRequests =
+                requestRepository.findByProviderIdAndRequestDate(
+                        provider.getId(),
+                        request.getRequestDate()
+                );
+
+        LocalTime newStart =
+                request.getRequestTime();
+
+        LocalTime newEnd =
+                newStart.plusMinutes(
+                        request.getEstimatedDurationMinutes()
+                );
+
+        for (ServiceRequest existing : existingRequests) {
+
+            if (existing.getStatus() != RequestStatus.ACCEPTED &&
+                    existing.getStatus() != RequestStatus.IN_PROGRESS) {
+                continue;
+            }
+
+            LocalTime existingStart =
+                    existing.getRequestTime();
+
+            LocalTime existingEnd =
+                    existingStart.plusMinutes(
+                            existing.getEstimatedDurationMinutes()
+                    );
+
+            boolean overlap =
+                    newStart.isBefore(existingEnd)
+                            && newEnd.isAfter(existingStart);
+
+            if (overlap) {
+                throw new RuntimeException(
+                        "Provider is busy during this time"
+                );
+            }
+        }
+
         ServiceRequest serviceRequest =
                 ServiceRequest.builder()
                         .user(user)
@@ -47,7 +94,15 @@ public class RequestServiceImpl implements RequestService {
                         .requestDate(
                                 request.getRequestDate()
                         )
-                        .notes(request.getNotes())
+                        .requestTime(
+                                request.getRequestTime()
+                        )
+                        .estimatedDurationMinutes(
+                                request.getEstimatedDurationMinutes()
+                        )
+                        .notes(
+                                request.getNotes()
+                        )
                         .status(
                                 RequestStatus.PENDING
                         )
@@ -60,6 +115,27 @@ public class RequestServiceImpl implements RequestService {
                 requestRepository.save(
                         serviceRequest
                 );
+
+        String providerToken =
+                provider.getUser().getFcmToken();
+
+        if (providerToken != null &&
+                !providerToken.isBlank()) {
+
+            firebaseNotificationService.sendNotification(
+                    providerToken,
+                    "New Service Request",
+                    user.getUsername()
+                            + " sent you a new request."
+            );
+        }
+
+        notificationService.saveNotification(
+                provider.getUser(),
+                "New Service Request",
+                user.getUsername()
+                        + " sent you a new request."
+        );
 
         return mapToResponse(savedRequest);
     }
@@ -116,6 +192,25 @@ public class RequestServiceImpl implements RequestService {
                         request
                 );
 
+        String userToken =
+                request.getUser().getFcmToken();
+
+        if (userToken != null &&
+                !userToken.isBlank()) {
+
+            firebaseNotificationService.sendNotification(
+                    userToken,
+                    "Request Accepted",
+                    "Your request has been accepted."
+            );
+        }
+
+        notificationService.saveNotification(
+                request.getUser(),
+                "Request Accepted",
+                "Your request has been accepted."
+        );
+
         return mapToResponse(
                 updatedRequest
         );
@@ -144,6 +239,25 @@ public class RequestServiceImpl implements RequestService {
                         request
                 );
 
+        String userToken =
+                request.getUser().getFcmToken();
+
+        if (userToken != null &&
+                !userToken.isBlank()) {
+
+            firebaseNotificationService.sendNotification(
+                    userToken,
+                    "Request Rejected",
+                    "Your request has been rejected."
+            );
+        }
+
+        notificationService.saveNotification(
+                request.getUser(),
+                "Request Rejected",
+                "Your request has been rejected."
+        );
+
         return mapToResponse(
                 updatedRequest
         );
@@ -170,6 +284,12 @@ public class RequestServiceImpl implements RequestService {
                 .requestDate(
                         request.getRequestDate()
                 )
+                .requestTime(
+                        request.getRequestTime()
+                )
+                .estimatedDurationMinutes(
+                        request.getEstimatedDurationMinutes()
+                )
                 .notes(
                         request.getNotes()
                 )
@@ -181,4 +301,138 @@ public class RequestServiceImpl implements RequestService {
                 )
                 .build();
     }
+
+    @Override
+    public RequestResponse startRequest(
+            Long requestId
+    ) {
+
+        ServiceRequest request =
+                requestRepository.findById(
+                                requestId
+                        )
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Request not found"
+                                ));
+
+        request.setStatus(
+                RequestStatus.IN_PROGRESS
+        );
+
+        ServiceRequest updatedRequest =
+                requestRepository.save(
+                        request
+                );
+
+        return mapToResponse(
+                updatedRequest
+        );
+    }
+
+    @Override
+    public RequestResponse completeRequest(
+            Long requestId
+    ) {
+
+        ServiceRequest request =
+                requestRepository.findById(
+                                requestId
+                        )
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Request not found"
+                                ));
+
+        request.setStatus(
+                RequestStatus.COMPLETED
+        );
+
+        ServiceRequest updatedRequest =
+                requestRepository.save(
+                        request
+                );
+
+        String userToken =
+                request.getUser().getFcmToken();
+
+        if (userToken != null &&
+                !userToken.isBlank()) {
+
+            firebaseNotificationService.sendNotification(
+                    userToken,
+                    "Service Completed",
+                    "Your service has been completed."
+            );
+        }
+
+        notificationService.saveNotification(
+                request.getUser(),
+                "Service Completed",
+                "Your service has been completed."
+        );
+
+        return mapToResponse(
+                updatedRequest
+        );
+    }
+
+    @Override
+    public ProviderAvailabilityResponse getProviderAvailability(
+            Long providerId
+    ) {
+
+        List<ServiceRequest> requests =
+                requestRepository.findByProviderId(
+                        providerId
+                );
+
+        LocalDateTime now =
+                LocalDateTime.now();
+
+        for (ServiceRequest request : requests) {
+
+            if (request.getStatus() != RequestStatus.IN_PROGRESS) {
+                continue;
+            }
+
+            LocalDateTime startTime =
+                    request.getStartDateTime();
+
+            LocalDateTime endTime =
+                    request.getEndDateTime();
+
+            if (now.isAfter(startTime)
+                    && now.isBefore(endTime)) {
+
+                long remainingMinutes =
+                        Duration.between(
+                                now,
+                                endTime
+                        ).toMinutes();
+
+                return ProviderAvailabilityResponse
+                        .builder()
+                        .busy(true)
+                        .customerName(
+                                request.getUser()
+                                        .getUsername()
+                        )
+                        .requestId(
+                                request.getId()
+                        )
+                        .remainingMinutes(
+                                remainingMinutes
+                        )
+                        .build();
+            }
+        }
+
+        return ProviderAvailabilityResponse
+                .builder()
+                .busy(false)
+                .remainingMinutes(0)
+                .build();
+    }
+
 }

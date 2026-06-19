@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Entity
 @Table(name = "service_requests")
@@ -32,6 +33,12 @@ public class ServiceRequest {
     @Column(nullable = false)
     private LocalDate requestDate;
 
+    @Column(nullable = false)
+    private LocalTime requestTime;
+
+    @Column(nullable = false)
+    private Integer estimatedDurationMinutes;
+
     @Column(length = 1000)
     private String notes;
 
@@ -41,4 +48,18 @@ public class ServiceRequest {
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    public LocalDateTime getStartDateTime() {
+        return LocalDateTime.of(
+                requestDate,
+                requestTime
+        );
+    }
+
+    public LocalDateTime getEndDateTime() {
+        return getStartDateTime()
+                .plusMinutes(
+                        estimatedDurationMinutes
+                );
+    }
 }

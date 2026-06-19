@@ -11,4 +11,9 @@ public interface RequestRepository
     List<ServiceRequest> findByUserId(Long userId);
 
     List<ServiceRequest> findByProviderId(Long providerId);
+
+    List<ServiceRequest> findByProviderIdAndRequestDate(
+            Long providerId,
+            java.time.LocalDate requestDate
+    );
 }

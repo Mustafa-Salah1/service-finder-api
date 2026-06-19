@@ -42,8 +42,11 @@ Can:
 * Receive Customer Requests
 * Accept Requests
 * Reject Requests
+* Start Service Jobs
+* Complete Service Jobs
 * View Reviews
 * Update Business Information
+* View Availability Status
 
 ### ADMIN
 
@@ -79,6 +82,7 @@ Can:
 * Upload Provider Cover Image
 * Upload Provider Gallery Images
 * View Provider Gallery
+* Check Provider Availability
 
 ---
 
@@ -97,6 +101,9 @@ Can:
 ### User Side
 
 * Create Request
+* Select Service Date
+* Select Service Time
+* Select Estimated Duration
 * View My Requests
 * Track Request Status
 
@@ -105,7 +112,29 @@ Can:
 * View Incoming Requests
 * Accept Requests
 * Reject Requests
+* Start Requests
+* Complete Requests
 * Manage Customer Requests
+
+### Request Workflow
+
+* Pending
+* Accepted
+* In Progress
+* Completed
+* Rejected
+
+---
+
+## Availability & Booking System
+
+* Provider Availability Endpoint
+* Busy / Available Status
+* Remaining Time Calculation
+* Request Time Validation
+* Estimated Duration Support
+* Prevent Overlapping Bookings
+* Time Slot Validation
 
 ---
 
@@ -131,9 +160,11 @@ Can:
 
 ## Notifications
 
-* Create Notifications
+* Firebase Cloud Messaging (FCM)
 * User Notifications
+* Provider Notifications
 * Notification Management
+* Request Status Notifications
 
 ---
 
@@ -182,6 +213,7 @@ http://localhost:8080/swagger-ui/index.html
 * Lombok
 * Maven
 * Swagger / OpenAPI
+* Firebase Admin SDK
 
 ### Architecture
 
@@ -190,6 +222,7 @@ http://localhost:8080/swagger-ui/index.html
 * DTO Pattern
 * Repository Pattern
 * Service Layer Pattern
+* JWT Security Architecture
 
 ---
 
@@ -202,6 +235,7 @@ DB_URL=
 DB_USERNAME=
 DB_PASSWORD=
 JWT_SECRET=
+FIREBASE_CONFIG=
 ```
 
 ---
@@ -229,6 +263,8 @@ mvn spring-boot:run
 * Providers
 * Provider Applications
 * Requests
+* Availability System
+* Booking System
 * Favorites
 * Reviews
 * Notifications
@@ -236,20 +272,67 @@ mvn spring-boot:run
 
 ---
 
-## Future Improvements
+## API Highlights
 
-* Real-Time Notifications
-* Email Notifications
-* Online Payments
-* Booking Calendar
-* Chat Between User and Provider
-* AI-Based Provider Recommendations
-* Analytics Dashboard
-* Mobile Push Notifications
+### Authentication
+
+* JWT Access Token
+* Refresh Token
+* Protected Endpoints
+
+### Booking
+
+* Date Selection
+* Time Selection
+* Estimated Duration
+* Overlapping Prevention
+
+### Availability
+
+* Check Provider Availability
+* Busy Status Detection
+* Remaining Time Calculation
+
+### Reviews
+
+* One Review Per User
+* Average Rating Calculation
+* Provider Review Listing
+
+### Notifications
+
+* FCM Push Notifications
+* User Notifications
+* Provider Notifications
+
+---
+
+## Development Timeline
+
+This API was designed and implemented over approximately:
+
+**10 Weeks**
+
+Major completed modules:
+
+* Authentication System
+* Role Management
+* Provider Management
+* Service Management
+* Provider Applications
+* Request Management
+* Availability System
+* Booking System
+* Favorites System
+* Reviews System
+* Notification System
+* Admin Dashboard
+* Swagger Documentation
 
 ---
 
 ## Author
 
 Mustafa Salah
+
 Backend Developer | Spring Boot Developer

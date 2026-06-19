@@ -4,7 +4,8 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
+### STS
+
 .apt_generated
 .classpath
 .factorypath
@@ -13,13 +14,15 @@ target/
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
+### IntelliJ IDEA
+
 .idea
 *.iws
 *.iml
 *.ipr
 
-### NetBeans ###
+### NetBeans
+
 /nbproject/private/
 /nbbuild/
 /dist/
@@ -29,5 +32,32 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### VS Code ###
+### VS Code
+
 .vscode/
+
+### Environment Files
+
+.env
+.env.*
+
+### Application Secrets
+
+application-local.properties
+application-prod.properties
+application-secret.properties
+
+### Firebase
+
+src/main/resources/firebase/service-account.json
+firebase-service-account.json
+service-account.json
+
+### Logs
+
+*.log
+
+### OS Files
+
+.DS_Store
+Thumbs.db
